@@ -1,0 +1,1285 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Forester ЛК — O!Business</title>
+<style>
+* { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+
+:root {
+  --pink:      #E5097F;
+  --pink-light:#FDE8F3;
+  --pink-dim:  rgba(229,9,127,.12);
+  --amber:     #FF6B00;
+  --amber-dim: rgba(255,107,0,.10);
+  --green:     #34C759;
+  --blue:      #007AFF;
+  --bg:        #F3F3F5;
+  --card:      #FFFFFF;
+  --t1:        #0D0D0D;
+  --t2:        #6B6B78;
+  --t3:        #AEAEB5;
+  --border:    rgba(0,0,0,.07);
+  --sh-sm:     0 1px 6px rgba(0,0,0,.07);
+  --sh-md:     0 4px 16px rgba(0,0,0,.10);
+  --r:         20px;
+  --r-btn:     14px;
+}
+
+body {
+  background: #D8DDE6;
+  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', sans-serif;
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-start;
+  min-height: 100vh;
+  padding: 28px 16px;
+  gap: 24px;
+}
+
+.preview-area {
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  width: 100%;
+  min-width: 0;
+  flex-wrap: wrap;
+}
+
+.preview-area .phone {
+  margin-left: 0;
+  left: auto;
+  transform: none;
+}
+
+.phone-caption {
+  width: 100%;
+  text-align: center;
+}
+
+.phone {
+  width: 390px; height: 844px;
+  background: var(--bg);
+  border-radius: 52px;
+  box-shadow: 0 40px 100px rgba(0,0,0,.26), inset 0 0 0 1px rgba(255,255,255,.20);
+  overflow: hidden;
+  position: relative;
+  flex-shrink: 0;
+}
+
+.screen {
+  position: absolute; inset: 0;
+  background: var(--bg);
+  display: flex; flex-direction: column;
+  overflow: hidden;
+  transform: translateX(100%);
+  transition: transform .36s cubic-bezier(.4,0,.2,1);
+  will-change: transform;
+}
+.screen.active  { transform: translateX(0); }
+.screen.behind  { transform: translateX(-28%); }
+.screen.no-anim { transition: none; }
+
+.screen-body {
+  flex: 1; overflow-y: auto; overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  display: flex; flex-direction: column;
+}
+.screen-body::-webkit-scrollbar { display: none; }
+
+.sb {
+  background: var(--card); height: 44px;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 10px 24px 4px; flex-shrink: 0;
+}
+.sb-time { font-size:15px; font-weight:700; color:#000; letter-spacing:-.3px; }
+.sb-icons { display:flex; gap:6px; align-items:center; font-size:12px; font-weight:700; color:#000; }
+
+.nav {
+  background: var(--card); padding: 10px 16px 13px;
+  border-bottom: 1px solid var(--border); flex-shrink: 0;
+}
+.nav-row { display:flex; align-items:center; justify-content:space-between; }
+.nav-back {
+  display:flex; align-items:center; gap:3px;
+  color:var(--pink); font-size:15px; font-weight:600;
+  cursor:pointer; border:none; background:none;
+}
+.nav-title { font-size:18px; font-weight:700; color:var(--t1); letter-spacing:-.3px; }
+.nav-icon-btn {
+  width:34px; height:34px; border-radius:17px;
+  background:var(--bg); border:none; cursor:pointer;
+  display:flex; align-items:center; justify-content:center; position:relative;
+}
+.nav-dot {
+  position:absolute; top:5px; right:5px;
+  width:7px; height:7px; border-radius:50%;
+  background:var(--pink); border:2px solid var(--card);
+}
+
+.tabs { background:var(--card); display:flex; border-bottom:1px solid var(--border); flex-shrink:0; }
+.tab-item {
+  flex:1; padding:11px 0; text-align:center;
+  font-size:15px; font-weight:500; color:var(--t3);
+  cursor:pointer; border-bottom:2.5px solid transparent;
+  transition:color .15s, border-color .15s; user-select:none;
+}
+.tab-item.active { color:var(--pink); border-bottom-color:var(--pink); font-weight:700; }
+.tab-badge {
+  display:inline-flex; background:#FF3B30; color:#fff;
+  font-size:11px; font-weight:700; border-radius:10px;
+  padding:1px 6px; margin-left:4px; vertical-align:middle;
+}
+
+.card { background:var(--card); border-radius:var(--r); box-shadow:var(--sh-sm); overflow:hidden; }
+.content-pad { padding:0 16px 24px; display:flex; flex-direction:column; gap:10px; }
+
+.btn {
+  border:none; border-radius:var(--r-btn); font-weight:700; cursor:pointer;
+  transition:opacity .15s, transform .1s;
+  display:flex; align-items:center; justify-content:center; gap:6px; white-space:nowrap;
+}
+.btn:active { opacity:.8; transform:scale(.98); }
+.btn-primary { background:var(--pink); color:#fff; font-size:15px; padding:13px 20px; width:100%; }
+.btn-primary.amber { background:var(--amber); }
+.btn-primary.green { background:var(--green); }
+.btn-ghost { background:var(--bg); color:var(--pink); font-size:14px; padding:12px 18px; }
+.btn-outline {
+  background:none; border:1.5px solid var(--border); color:var(--t1);
+  font-size:14px; padding:12px 18px; width:100%; font-weight:600;
+  border-radius:var(--r-btn); cursor:pointer;
+}
+.btn-link { background:none; border:none; color:var(--pink); font-size:14px; font-weight:600; cursor:pointer; padding:0; }
+.btn-sm {
+  background:var(--pink); color:#fff; font-size:13px; font-weight:700;
+  border:none; border-radius:10px; padding:8px 14px; cursor:pointer;
+}
+.btn-sm.amber { background:var(--amber); }
+
+.badge {
+  display:inline-flex; align-items:center; padding:3px 9px; border-radius:8px;
+  font-size:11px; font-weight:700; letter-spacing:.1px; white-space:nowrap;
+}
+.badge-lg { font-size:13px; padding:5px 11px; border-radius:10px; }
+.b-waiting   { background:#FFF3CD; color:#856404; }
+.b-process   { background:#E3F2FD; color:#1565C0; }
+.b-shipped   { background:#E8F4FD; color:#1976D2; }
+.b-delivered { background:#E8F5E9; color:#2E7D32; }
+.b-closed    { background:#E8F5E9; color:#2E7D32; }
+.b-cancelled { background:#FFEBEE; color:#C62828; }
+.b-refund    { background:#FFF8E1; color:#F57F17; }
+.b-paid-no   { background:#FFEBEE; color:#C62828; }
+.b-paid-part { background:#FFF3CD; color:#856404; }
+.b-paid-full { background:#E8F5E9; color:#2E7D32; }
+
+.order-card {
+  background:var(--card); border-radius:16px; padding:14px; margin-bottom:8px;
+  cursor:pointer; box-shadow:var(--sh-sm); border-left:4px solid transparent; transition:transform .1s;
+}
+.order-card:active { transform:scale(.98); }
+.order-card.action { border-left-color:var(--amber); }
+.order-card .oc-top { display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:9px; }
+.order-card .oc-num { font-size:15px; font-weight:700; color:var(--t1); }
+.order-card .oc-date { font-size:12px; color:var(--t3); margin-top:2px; }
+.order-card .oc-badges { display:flex; flex-direction:column; align-items:flex-end; gap:3px; }
+.order-card .oc-bottom { display:flex; justify-content:space-between; align-items:center; }
+.order-card .oc-meta { font-size:13px; color:var(--t2); }
+.order-card .oc-amount { font-size:17px; font-weight:700; color:var(--t1); }
+.order-card .oc-action {
+  display:flex; align-items:center; justify-content:space-between;
+  margin-top:10px; padding-top:10px; border-top:1px solid var(--bg);
+}
+.order-card .oc-action-info { font-size:13px; color:var(--amber); font-weight:500; }
+
+.det-section { background:var(--card); border-radius:var(--r); margin:0 16px 10px; overflow:hidden; box-shadow:var(--sh-sm); }
+.det-section-label {
+  font-size:12px; font-weight:600; color:var(--t3);
+  text-transform:uppercase; letter-spacing:.5px; padding:13px 16px 0;
+}
+
+.pay-block { margin:12px 16px; border-radius:16px; overflow:hidden; }
+.pay-block.yellow { background:#FFF8E1; border:1px solid #FFD54F; }
+.pay-block.white  { background:var(--card); border:1px solid var(--border); }
+.pay-block.green  { background:#E8F5E9; border:1px solid #A5D6A7; }
+.pay-block.gray   { background:var(--bg); border:1px solid var(--border); }
+.pay-inner { padding:16px; }
+.pay-warn  { font-size:13px; color:#856404; font-weight:500; margin-bottom:10px; }
+.pay-row   { display:flex; justify-content:space-between; align-items:center; margin-bottom:7px; }
+.pay-label { font-size:14px; color:var(--t2); }
+.pay-val   { font-size:14px; font-weight:600; color:var(--t1); }
+.pay-val.big    { font-size:24px; font-weight:800; letter-spacing:-.5px; line-height:1; }
+.pay-val.green  { color:var(--green); }
+.pay-val.red    { color:#FF3B30; }
+.pay-val.orange { color:var(--amber); }
+
+.tl { padding:12px 16px 14px; }
+.tl-item { display:flex; gap:12px; padding-bottom:14px; }
+.tl-item:last-child { padding-bottom:0; }
+.tl-left { display:flex; flex-direction:column; align-items:center; width:24px; flex-shrink:0; }
+.tl-dot {
+  width:24px; height:24px; border-radius:50%;
+  display:flex; align-items:center; justify-content:center; font-size:11px; flex-shrink:0;
+}
+.tl-dot.done    { background:var(--green); color:#fff; }
+.tl-dot.current { background:var(--pink); color:#fff; box-shadow:0 0 0 4px var(--pink-dim); }
+.tl-dot.future  { background:#E5E5EA; color:var(--t3); }
+.tl-line { width:2px; flex:1; margin-top:2px; min-height:10px; }
+.tl-line.done   { background:var(--green); }
+.tl-line.future { background:#E5E5EA; }
+.tl-content { flex:1; padding-top:2px; }
+.tl-name  { font-size:14px; font-weight:600; color:var(--t1); }
+.tl-name.future { color:var(--t3); font-weight:400; }
+.tl-date  { font-size:12px; color:var(--t3); margin-top:2px; }
+
+.item-row {
+  display:flex; justify-content:space-between; align-items:flex-start;
+  padding:11px 16px; border-bottom:1px solid var(--bg); gap:8px;
+}
+.item-row:last-child { border-bottom:none; }
+.item-name { font-size:14px; color:var(--t1); flex:1; line-height:1.4; }
+.item-sub  { font-size:12px; color:var(--t3); margin-top:2px; }
+.item-price { font-size:14px; font-weight:700; color:var(--t1); text-align:right; white-space:nowrap; }
+.item-qty   { font-size:12px; color:var(--t3); text-align:right; margin-top:2px; }
+.total-row {
+  display:flex; justify-content:space-between; padding:12px 16px;
+  background:#F9F9FB; border-top:1px solid var(--bg);
+}
+.total-label { font-size:15px; font-weight:700; color:var(--t1); }
+.total-value { font-size:17px; font-weight:800; color:var(--t1); }
+
+.agent-row { display:flex; align-items:center; gap:12px; padding:14px 16px; }
+.agent-av {
+  width:44px; height:44px; border-radius:22px;
+  background:linear-gradient(135deg,#5AC8FA,var(--blue));
+  display:flex; align-items:center; justify-content:center;
+  color:#fff; font-size:16px; font-weight:700; flex-shrink:0;
+}
+.agent-name { font-size:15px; font-weight:700; color:var(--t1); }
+.agent-role { font-size:12px; color:var(--t2); }
+.agent-hint { font-size:12px; color:var(--t3); text-align:center; padding:0 16px 14px; line-height:1.5; }
+
+.bnav {
+  background:rgba(255,255,255,.96); backdrop-filter:blur(20px);
+  border-top:1px solid rgba(0,0,0,.08);
+  display:flex; align-items:flex-start; padding:7px 0 26px; flex-shrink:0;
+}
+.bnav-item {
+  flex:1; display:flex; flex-direction:column; align-items:center;
+  gap:3px; padding-top:4px; cursor:pointer; user-select:none;
+}
+.bnav-label { font-size:10px; font-weight:500; color:var(--t3); }
+.bnav-item.active .bnav-label { color:var(--pink); font-weight:700; }
+.bnav-qr-wrap { flex:1; display:flex; flex-direction:column; align-items:center; gap:3px; cursor:pointer; }
+.bnav-qr {
+  width:50px; height:50px; border-radius:25px;
+  background:linear-gradient(135deg,var(--pink),#FF5BAA);
+  display:flex; align-items:center; justify-content:center;
+  box-shadow:0 4px 16px rgba(229,9,127,.38); transform:translateY(-10px);
+}
+
+.overlay {
+  position:absolute; inset:0; background:rgba(0,0,0,.45);
+  z-index:200; display:none; animation:fadeIn .2s;
+}
+.overlay.open { display:block; }
+.sheet {
+  position:absolute; bottom:0; left:0; right:0; background:var(--card);
+  border-radius:28px 28px 0 0; padding:14px 20px 52px;
+  transform:translateY(100%); transition:transform .35s cubic-bezier(.4,0,.2,1);
+}
+.overlay.open .sheet { transform:translateY(0); }
+.handle { width:38px; height:4px; background:#E5E5EA; border-radius:2px; margin:0 auto 20px; }
+
+.push {
+  position:absolute; top:52px; left:12px; right:12px;
+  background:rgba(255,255,255,.97); backdrop-filter:blur(24px);
+  border-radius:18px; padding:11px 14px; box-shadow:0 8px 28px rgba(0,0,0,.18);
+  z-index:600; transform:translateY(-140%);
+  transition:transform .42s cubic-bezier(.34,1.56,.64,1); cursor:pointer;
+}
+.push.show { transform:translateY(0); }
+.push-header { display:flex; align-items:center; gap:7px; margin-bottom:4px; }
+.push-icon {
+  width:26px; height:26px; border-radius:8px;
+  background:linear-gradient(135deg,#1A6B3A,#2D9E57);
+  display:flex; align-items:center; justify-content:center; font-size:13px;
+}
+
+.success-scr {
+  position:absolute; inset:0; background:#fff; z-index:400;
+  display:none; flex-direction:column; align-items:center; justify-content:center;
+  gap:14px; padding:40px;
+}
+.success-scr.show { display:flex; }
+.success-circle {
+  width:90px; height:90px; border-radius:50%; background:var(--pink);
+  display:flex; align-items:center; justify-content:center;
+  font-size:40px; color:#fff; box-shadow:0 10px 36px rgba(229,9,127,.35);
+  animation:popIn .45s cubic-bezier(.34,1.56,.64,1);
+}
+
+.list-group-label {
+  font-size:12px; font-weight:700; color:var(--t3);
+  text-transform:uppercase; letter-spacing:.5px; margin:16px 0 6px; padding:0 2px;
+}
+
+.ao-card { background:var(--card); border-radius:var(--r); box-shadow:var(--sh-sm); overflow:hidden; border-left:4px solid var(--pink); }
+.ao-body { padding:14px 16px 0; }
+.ao-finance { background:#F9F9FB; border-radius:12px; padding:10px 12px; margin-bottom:12px; }
+.ao-row { display:flex; justify-content:space-between; margin-bottom:5px; }
+.ao-row:last-child { margin-bottom:0; }
+.ao-lbl { font-size:13px; color:var(--t2); }
+.ao-val { font-size:13px; font-weight:600; color:var(--t1); }
+.ao-cta { display:flex; gap:8px; padding:0 16px 14px; }
+
+.prog-track { height:6px; background:#F3F3F5; border-radius:3px; overflow:hidden; margin-bottom:14px; }
+.prog-fill { height:100%; border-radius:3px; background:linear-gradient(90deg,var(--pink),#FF5BAA); }
+
+.metric-card { background:var(--card); border-radius:16px; padding:12px 14px; flex:1 1 calc(50% - 5px); box-shadow:var(--sh-sm); min-width:0; }
+.metric-label { font-size:11px; font-weight:600; color:var(--t3); margin-bottom:6px; line-height:1.3; }
+.metric-value { font-size:20px; font-weight:800; letter-spacing:-.5px; line-height:1; }
+
+.qa-card { flex:1; background:var(--card); border:none; border-radius:18px; padding:14px 12px; cursor:pointer; box-shadow:var(--sh-sm); text-align:left; transition:transform .1s; }
+.qa-card:active { transform:scale(.97); }
+.qa-icon { width:44px; height:44px; border-radius:14px; display:flex; align-items:center; justify-content:center; font-size:22px; margin-bottom:10px; }
+
+.repeat-card { background:var(--card); border-radius:16px; padding:12px 14px; box-shadow:0 1px 4px rgba(0,0,0,.05); display:flex; align-items:center; gap:12px; }
+.repeat-icon { width:40px; height:40px; border-radius:12px; background:var(--bg); display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+
+.home-header { background:var(--card); padding:10px 20px 14px; border-bottom:1px solid var(--border); flex-shrink:0; }
+.att-stripe { background:linear-gradient(90deg,var(--amber),#FF9A3C); padding:8px 16px; display:flex; align-items:center; gap:6px; }
+.att-body { padding:13px 16px 15px; }
+.att-footer { border-top:1px solid var(--border); padding:8px 16px; display:flex; justify-content:space-between; align-items:center; }
+
+/* Side panel */
+.side { width:270px; flex-shrink:0; display:flex; flex-direction:column; gap:8px; }
+.side-title { font-size:14px; font-weight:800; color:#0D0D0D; letter-spacing:-.3px; margin-bottom:2px; }
+.side-sub { font-size:11px; color:#8E8E93; margin-bottom:10px; }
+.side-section { font-size:11px; font-weight:700; color:#8E8E93; text-transform:uppercase; letter-spacing:.5px; margin:8px 0 4px; }
+.nav-btn {
+  display:flex; align-items:center; gap:8px; width:100%;
+  background:#fff; border:1.5px solid #E5E5EA; border-radius:11px;
+  padding:10px 13px; font-size:13px; font-weight:600; color:var(--t1);
+  cursor:pointer; transition:all .15s; text-align:left;
+}
+.nav-btn:hover { border-color:var(--pink); color:var(--pink); background:var(--pink-dim); }
+.nav-btn.active { border-color:var(--pink); background:var(--pink-dim); color:var(--pink); }
+.state-btn {
+  display:block; width:100%; background:#fff; border:1.5px solid #E5E5EA;
+  border-radius:10px; padding:9px 12px; font-size:12px; color:var(--t2);
+  cursor:pointer; margin-bottom:5px; text-align:left; transition:all .15s;
+}
+.state-btn:hover { border-color:var(--pink); color:var(--pink); background:var(--pink-dim); }
+.state-btn.active { border-color:var(--pink); background:var(--pink-dim); color:var(--pink); font-weight:700; }
+.state-num { font-weight:800; margin-right:5px; }
+.state-group { font-size:11px; font-weight:700; color:#8E8E93; text-transform:uppercase; letter-spacing:.5px; margin:8px 0 3px 2px; }
+.info-box { background:#fff; border-radius:12px; padding:11px 13px; margin-top:10px; font-size:12px; color:var(--t2); line-height:1.5; }
+.info-box strong { color:var(--t1); }
+.demo-btn {
+  display:flex; align-items:center; gap:7px; width:100%;
+  background:#F2F2F7; border:none; border-radius:10px; padding:9px 12px;
+  font-size:12px; font-weight:600; color:var(--pink); cursor:pointer; transition:background .15s;
+}
+.demo-btn:hover { background:var(--pink-light); }
+
+.filters-wrap {
+  display:flex; align-items:center; gap:8px; flex-wrap:wrap;
+  padding:12px 16px 6px; background:var(--card); border-bottom:1px solid var(--border);
+}
+.filter-chip {
+  display:inline-flex; align-items:center; gap:6px;
+  background:#F2F2F7; color:var(--t1); border:none;
+  border-radius:999px; padding:8px 12px; font-size:13px; font-weight:600;
+  cursor:pointer; transition:all .15s;
+}
+.filter-chip.active { background:var(--pink-dim); color:var(--pink); }
+.filter-chip-arrow { color:var(--t3); font-size:12px; }
+.filter-reset {
+  margin-left:auto; background:none; border:none; color:var(--pink);
+  font-size:13px; font-weight:700; cursor:pointer; display:none;
+}
+.filter-reset.show { display:block; }
+.sheet-option {
+  display:flex; align-items:center; justify-content:space-between; gap:12px;
+  width:100%; background:#fff; border:none; border-radius:14px; padding:13px 14px;
+  font-size:14px; color:var(--t1); cursor:pointer; text-align:left;
+}
+.sheet-option.active { background:var(--pink-dim); color:var(--pink); font-weight:700; }
+.sheet-option-check { color:var(--pink); font-size:16px; font-weight:800; }
+.empty-state {
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  gap:10px; text-align:center; background:var(--card); border-radius:18px;
+  padding:32px 20px; box-shadow:var(--sh-sm); margin-top:8px;
+}
+.empty-icon {
+  width:56px; height:56px; border-radius:28px; background:var(--pink-dim);
+  display:flex; align-items:center; justify-content:center; color:var(--pink); font-size:24px;
+}
+
+@keyframes popIn  { 0%{transform:scale(0);opacity:0} 100%{transform:scale(1);opacity:1} }
+@keyframes fadeIn { from{opacity:0} to{opacity:1} }
+</style>
+</head>
+<body>
+
+<!-- Side Panel -->
+<div class="side">
+  <div class="side-title">Forester ЛК · O!Business</div>
+  <div class="side-sub">Интерактивный прототип · 2 экрана</div>
+
+  <div class="side-section">Навигация</div>
+  <button class="nav-btn active" id="nav-home" onclick="goHome()">🏠 Главная</button>
+  <button class="nav-btn" id="nav-orders" onclick="goOrders()">🗂️ Мои заказы</button>
+
+  <div class="side-section" style="margin-top:12px">Состояния заказа (11)</div>
+
+  <div class="state-group">Требуют действия</div>
+  <button class="state-btn" id="sb-2" onclick="pickState(2)"><span class="state-num">#2</span>Ожидает оплаты</button>
+  <button class="state-btn" id="sb-7" onclick="pickState(7)"><span class="state-num">#7</span>Доставлен · ждёт доплату</button>
+
+  <div class="state-group">В процессе</div>
+  <button class="state-btn" id="sb-3" onclick="pickState(3)"><span class="state-num">#3</span>В обработке · частично оплачен</button>
+  <button class="state-btn" id="sb-4" onclick="pickState(4)"><span class="state-num">#4</span>В обработке · полностью оплачен</button>
+  <button class="state-btn" id="sb-5" onclick="pickState(5)"><span class="state-num">#5</span>Отправлен · частично оплачен</button>
+  <button class="state-btn" id="sb-6" onclick="pickState(6)"><span class="state-num">#6</span>Отправлен · полностью оплачен</button>
+
+  <div class="state-group">Терминальные</div>
+  <button class="state-btn" id="sb-8" onclick="pickState(8)"><span class="state-num">#8</span>Закрыт ✓</button>
+  <button class="state-btn" id="sb-9" onclick="pickState(9)"><span class="state-num">#9</span>Отменён · без оплаты</button>
+  <button class="state-btn" id="sb-10" onclick="pickState(10)"><span class="state-num">#10</span>Отменён · возврат оформляется</button>
+  <button class="state-btn" id="sb-11" onclick="pickState(11)"><span class="state-num">#11</span>Возврат зачислен ✓</button>
+
+  <div class="info-box" id="state-info">Выберите состояние заказа чтобы открыть детальную карточку.</div>
+
+  <div class="side-section" style="margin-top:12px">Демо</div>
+  <button class="demo-btn" onclick="triggerPush('Заказ F-1024 ожидает оплаты','Без оплаты сборка не начнётся')">🔔 Push-уведомление</button>
+  <button class="demo-btn" onclick="openPay(2)">💳 Открыть оплату</button>
+</div>
+
+<!-- Phone -->
+<div class="preview-area">
+<div class="phone">
+
+  <!-- PUSH -->
+  <div class="push" id="push" onclick="this.classList.remove('show')">
+    <div class="push-header">
+      <div class="push-icon">🌲</div>
+      <span style="font-size:11px;font-weight:600;color:var(--t3)">Forester · O!Business</span>
+      <span style="font-size:11px;color:var(--t3);margin-left:auto">сейчас</span>
+    </div>
+    <div id="push-title" style="font-size:13px;font-weight:700;color:var(--t1)"></div>
+    <div id="push-body" style="font-size:12px;color:#3C3C43;margin-top:2px"></div>
+  </div>
+
+  <!-- SUCCESS -->
+  <div class="success-scr" id="success">
+    <div class="success-circle">✓</div>
+    <div style="font-size:26px;font-weight:800;color:var(--t1);text-align:center;letter-spacing:-.5px">Оплата прошла!</div>
+    <div id="success-sub" style="font-size:15px;color:var(--t2);text-align:center;line-height:1.5"></div>
+    <div id="success-details" style="width:100%;max-width:290px;background:#F9F9FB;border-radius:16px;padding:12px 14px;display:none;flex-direction:column;gap:7px"></div>
+    <button class="btn btn-primary" style="max-width:280px;margin-top:8px" onclick="hideSuccess()">На главный экран</button>
+    <button class="btn btn-ghost" style="max-width:280px" onclick="hideSuccess(false)">Вернуться к заказу</button>
+  </div>
+
+  <!-- ═══ SCREEN: HOME ═══ -->
+  <div class="screen active no-anim" id="scr-home">
+    <div class="sb"><span class="sb-time">9:41</span><div class="sb-icons"><span>▪▪▪</span><span>WiFi</span><span>🔋</span></div></div>
+    <div class="home-header">
+      <div style="display:flex;align-items:flex-start;justify-content:space-between">
+        <div>
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:2px">
+            <div style="width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,#1A6B3A,#2D9E57);display:flex;align-items:center;justify-content:center;font-size:17px;box-shadow:0 2px 8px rgba(45,158,87,.28)">🌲</div>
+            <span style="font-size:22px;font-weight:800;color:var(--t1);letter-spacing:-.5px">Forester</span>
+          </div>
+          <p style="font-size:12px;color:var(--t3);padding-left:42px">Личный кабинет для заказов и оплат</p>
+        </div>
+        <div style="display:flex;gap:6px;padding-top:4px">
+          <button class="nav-icon-btn"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1A1A1A" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></button>
+          <button class="nav-icon-btn"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1A1A1A" stroke-width="2" stroke-linecap="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg><div class="nav-dot"></div></button>
+        </div>
+      </div>
+    </div>
+
+    <div class="screen-body">
+    <div class="content-pad" style="padding-top:12px;flex:1">
+      <!-- Client chip -->
+      <div class="card" style="padding:10px 14px;border-radius:14px;display:flex;align-items:center;gap:10px">
+        <div style="width:34px;height:34px;border-radius:17px;background:linear-gradient(135deg,var(--pink),#FF5BAA);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#fff;flex-shrink:0">СА</div>
+        <div style="flex:1;min-width:0">
+          <div style="font-size:13px;font-weight:700;color:var(--t1)">ИП Султанова Алия</div>
+          <div style="font-size:11px;color:var(--t3);margin-top:1px">ИНН: 123 *** *** ***</div>
+        </div>
+        <div style="display:flex;gap:5px;flex-shrink:0">
+          <div style="font-size:11px;font-weight:500;color:var(--t2);background:var(--bg);border-radius:7px;padding:3px 8px">Агент: Назначен</div>
+          <div style="font-size:11px;font-weight:700;color:#1A6B3A;background:#E8F9EE;border-radius:7px;padding:3px 8px;display:flex;align-items:center;gap:3px"><span style="width:5px;height:5px;border-radius:50%;background:var(--green);display:inline-block"></span>Активен</div>
+        </div>
+      </div>
+
+      <!-- Attention card -->
+      <div class="card" style="border-radius:var(--r);box-shadow:0 3px 14px rgba(255,107,0,.12)">
+        <div class="att-stripe">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+          <span style="font-size:11px;font-weight:800;color:#fff;letter-spacing:.4px;text-transform:uppercase">Требует внимания</span>
+        </div>
+        <div class="att-body">
+          <div style="font-size:11px;color:var(--t3);font-weight:500;margin-bottom:3px">Заказ № F-1025</div>
+          <div id="home-attention-desc" style="font-size:15px;font-weight:700;color:var(--t1);margin-bottom:3px">1 заказ ожидает оплаты</div>
+          <div id="home-attention-sub" style="font-size:13px;color:var(--t3);margin-bottom:13px">Без оплаты сборка не начнётся</div>
+          <div style="display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:13px">
+            <div>
+              <div style="font-size:11px;color:var(--t3);margin-bottom:3px;font-weight:500">К оплате</div>
+              <div style="display:flex;align-items:baseline;gap:4px">
+                <span id="home-attention-amount" style="font-size:32px;font-weight:800;color:var(--t1);letter-spacing:-1.2px;line-height:1">12 500</span>
+                <span style="font-size:16px;font-weight:600;color:var(--t2)">с</span>
+              </div>
+            </div>
+            <div style="font-size:11px;font-weight:700;color:#856404;background:#FFF3CD;border-radius:8px;padding:4px 10px">Предоплата 50%</div>
+          </div>
+          <div style="display:flex;gap:8px">
+            <button class="btn btn-primary amber" id="home-attention-pay-btn" style="flex:1" onclick="openPay(2)">Оплатить</button>
+            <button class="btn btn-ghost" onclick="goOrders()">Открыть →</button>
+          </div>
+        </div>
+        <div class="att-footer">
+          <span id="home-attention-footer" style="font-size:12px;color:var(--t3)">Ещё 1 заказ требует доплаты</span>
+          <button class="btn-link" style="font-size:12px" onclick="goOrders()">Все активные →</button>
+        </div>
+      </div>
+
+      <!-- Metrics -->
+      <div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;padding:0 2px">
+          <span style="font-size:16px;font-weight:700;color:var(--t1);letter-spacing:-.3px">Сводка</span>
+          <button class="btn-link" style="font-size:12px" onclick="goOrders()">Подробнее →</button>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:10px">
+          <div class="metric-card"><div class="metric-label">Активные</div><div class="metric-value" style="color:#007AFF">3</div></div>
+          <div class="metric-card"><div class="metric-label">Ожидают оплаты</div><div class="metric-value" id="home-metric-awaiting" style="color:var(--amber)">1</div></div>
+          <div class="metric-card"><div class="metric-label">В доставке</div><div class="metric-value" style="color:#5AC8FA">1</div></div>
+          <div class="metric-card"><div class="metric-label">К оплате</div><div class="metric-value" id="home-metric-due" style="color:var(--pink)">12 500 с</div></div>
+        </div>
+      </div>
+
+      <!-- Quick actions -->
+      <div>
+        <div style="font-size:16px;font-weight:700;color:var(--t1);letter-spacing:-.3px;margin-bottom:8px;padding:0 2px">Быстрые действия</div>
+        <div style="display:flex;gap:10px">
+          <button class="qa-card" onclick="alert('Каталог · в разработке')">
+            <div class="qa-icon" style="background:#E8F9EE">📦</div>
+            <div style="font-size:15px;font-weight:700;color:var(--t1);margin-bottom:2px">Каталог</div>
+            <div style="font-size:12px;color:var(--t3)">Заказать товары</div>
+          </button>
+          <button class="qa-card" onclick="goOrders()">
+            <div class="qa-icon" style="background:#EEF3FF">🗂️</div>
+            <div style="font-size:15px;font-weight:700;color:var(--t1);margin-bottom:2px">Мои заказы</div>
+            <div style="font-size:12px;color:var(--t3)">Статусы и оплата</div>
+          </button>
+        </div>
+      </div>
+
+      <!-- Active order -->
+      <div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;padding:0 2px">
+          <span style="font-size:16px;font-weight:700;color:var(--t1);letter-spacing:-.3px">Активный заказ</span>
+          <button class="btn-link" style="font-size:12px" onclick="goOrders()">Все заказы →</button>
+        </div>
+        <div class="ao-card">
+          <div class="ao-body">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px">
+              <div>
+                <div style="display:flex;align-items:center;gap:7px;margin-bottom:3px">
+                  <span style="font-size:15px;font-weight:700;color:var(--t1)">Заказ № F-1024</span>
+                  <span class="badge b-waiting" id="home-active-status">Ожидает оплаты</span>
+                </div>
+                <div style="font-size:12px;color:var(--t3)">9 мая 2026 · 8 товаров</div>
+              </div>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#C7C7CC" stroke-width="2.5" stroke-linecap="round"><polyline points="9,18 15,12 9,6"/></svg>
+            </div>
+            <div class="ao-finance">
+              <div class="ao-row"><span class="ao-lbl">Сумма заказа</span><span class="ao-val">28 000 с</span></div>
+              <div class="ao-row"><span class="ao-lbl">Оплачено</span><span class="ao-val" id="home-active-paid" style="color:var(--green)">15 500 с</span></div>
+              <div class="ao-row"><span class="ao-lbl">Остаток</span><span class="ao-val" id="home-active-remaining" style="color:var(--pink);font-weight:700">12 500 с</span></div>
+            </div>
+            <div style="margin-bottom:14px">
+              <div style="display:flex;justify-content:space-between;margin-bottom:5px">
+                <span id="home-active-progress-paid" style="font-size:11px;color:var(--t3);font-weight:500">Оплачено 55%</span>
+                <span id="home-active-progress-rest" style="font-size:11px;color:var(--t3);font-weight:500">Остаток 45%</span>
+              </div>
+              <div class="prog-track"><div class="prog-fill" id="home-active-progress-fill" style="width:55%"></div></div>
+            </div>
+          </div>
+          <div class="ao-cta">
+            <button class="btn btn-primary" id="home-active-pay-btn" style="flex:1" onclick="openPay(2)">Доплатить 12 500 с</button>
+            <button class="btn btn-ghost" onclick="pickState(2)">Подробнее</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Repeat -->
+      <div class="repeat-card">
+        <div class="repeat-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8E8E93" stroke-width="2" stroke-linecap="round"><polyline points="23,4 23,10 17,10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg></div>
+        <div style="flex:1;min-width:0">
+          <div style="font-size:14px;font-weight:600;color:var(--t1)">Повторить заказ</div>
+          <div style="font-size:12px;color:var(--t3);margin-top:1px">На основе последней покупки · 15 товаров</div>
+        </div>
+        <button class="btn-outline" style="width:auto;padding:7px 12px;font-size:13px">Повторить</button>
+      </div>
+      <div style="height:8px"></div>
+    </div>
+
+    <!-- Bottom nav home -->
+    <div class="bnav">
+      <div class="bnav-item active" onclick="goHome()">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--pink)" stroke-width="2" stroke-linecap="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9,22 9,12 15,12 15,22"/></svg>
+        <span class="bnav-label">Главная</span>
+      </div>
+      <div class="bnav-item"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--t3)" stroke-width="2" stroke-linecap="round"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg><span class="bnav-label">Платежи</span></div>
+      <div class="bnav-qr-wrap"><div class="bnav-qr"><svg width="20" height="20" viewBox="0 0 24 24" fill="#fff"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="5" y="5" width="3" height="3" fill="#E5097F"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="16" y="5" width="3" height="3" fill="#E5097F"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="5" y="16" width="3" height="3" fill="#E5097F"/><rect x="14" y="14" width="3" height="3" rx=".5"/><rect x="14" y="19" width="3" height="2" rx=".5"/><rect x="19" y="14" width="2" height="3" rx=".5"/><rect x="19" y="19" width="2" height="2" rx=".5"/><rect x="17" y="17" width="2" height="2" rx=".5"/></svg></div><span class="bnav-label" style="margin-top:-5px">QR</span></div>
+      <div class="bnav-item"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--t3)" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><polyline points="12,6 12,12 16,14"/></svg><span class="bnav-label">История</span></div>
+      <div class="bnav-item"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--t3)" stroke-width="2" stroke-linecap="round"><circle cx="5" cy="12" r="1.5" fill="var(--t3)"/><circle cx="12" cy="12" r="1.5" fill="var(--t3)"/><circle cx="19" cy="12" r="1.5" fill="var(--t3)"/></svg><span class="bnav-label">Ещё</span></div>
+    </div>
+    </div>
+  </div>
+
+  <!-- ═══ SCREEN: ORDERS LIST ═══ -->
+  <div class="screen" id="scr-list">
+    <div class="sb"><span class="sb-time">9:41</span><div class="sb-icons"><span>▪▪▪</span><span>WiFi</span><span>🔋</span></div></div>
+    <div class="nav">
+      <div class="nav-row">
+        <button class="nav-back" onclick="goHome()"><svg width="10" height="16" viewBox="0 0 10 16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="8,1 2,8 8,15"/></svg>Forester</button>
+        <span class="nav-title">Мои заказы</span>
+        <button class="nav-icon-btn" onclick="triggerPush('Заказ № 00123456 принят','Оплатите для начала сборки')"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1A1A1A" stroke-width="2" stroke-linecap="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg><div class="nav-dot"></div></button>
+      </div>
+    </div>
+    <div class="tabs">
+      <div class="tab-item active" id="tab-active" onclick="switchTab('active')">Активные <span class="tab-badge" id="tab-active-count">3</span></div>
+      <div class="tab-item" id="tab-all" onclick="switchTab('all')">Все</div>
+    </div>
+
+    <div class="filters-wrap">
+      <button class="filter-chip" id="status-filter-chip" onclick="openFilterSheet('status')">
+        <span id="status-filter-chip-text">Все статусы</span>
+        <span class="filter-chip-arrow">▾</span>
+      </button>
+      <button class="filter-chip" id="period-filter-chip" onclick="openFilterSheet('period')">
+        <span id="period-filter-chip-text">Все время</span>
+        <span class="filter-chip-arrow">▾</span>
+      </button>
+      <button class="filter-reset" id="filters-reset-btn" onclick="resetAllFilters()">Сбросить фильтры</button>
+    </div>
+
+    <div class="screen-body">
+    <div id="tab-content-active" style="padding:12px 16px 100px">
+      <div class="list-group-label">Требуют действия</div>
+      <div class="order-card action" onclick="openDetail(2)">
+        <div class="oc-top"><div><div class="oc-num">№ 00123456</div><div class="oc-date">10 мая 2026</div></div><div class="oc-badges"><span class="badge b-waiting">⏳ Ожидает оплаты</span></div></div>
+        <div class="oc-bottom"><div class="oc-meta">12 товаров</div><div class="oc-amount">24 500 KGS</div></div>
+        <div class="oc-action"><span class="oc-action-info">К оплате: 24 500 KGS</span><button class="btn-sm" onclick="event.stopPropagation();openPay(2)">Оплатить</button></div>
+      </div>
+      <div class="order-card action" onclick="openDetail(7)">
+        <div class="oc-top"><div><div class="oc-num">№ 00123398</div><div class="oc-date">5 мая 2026</div></div><div class="oc-badges"><span class="badge b-delivered">✓ Доставлен</span><span class="badge b-paid-part">Частично оплачен</span></div></div>
+        <div class="oc-bottom"><div class="oc-meta">8 товаров</div><div class="oc-amount">18 200 KGS</div></div>
+        <div class="oc-action"><span class="oc-action-info">Доплатить: 9 100 KGS</span><button class="btn-sm amber" onclick="event.stopPropagation();openPay(7)">Доплатить</button></div>
+      </div>
+      <div class="list-group-label">В процессе</div>
+      <div class="order-card" onclick="openDetail(5)">
+        <div class="oc-top"><div><div class="oc-num">№ 00123201</div><div class="oc-date">1 мая 2026</div></div><div class="oc-badges"><span class="badge b-shipped">🚛 Отправлен</span><span class="badge b-paid-part">Частично</span></div></div>
+        <div class="oc-bottom"><div class="oc-meta">20 товаров</div><div class="oc-amount">45 000 KGS</div></div>
+      </div>
+    </div>
+    <div id="tab-content-all" style="display:none;padding:12px 16px 100px">
+      <div style="display:inline-flex;align-items:center;gap:6px;background:#E5E5EA;border-radius:20px;padding:6px 12px;font-size:13px;color:#3C3C43;margin-bottom:12px;cursor:pointer">📅 Месяц · 1 — 12 мая <span style="color:var(--t3);font-size:15px">×</span></div>
+      <div class="order-card action" onclick="openDetail(2)"><div class="oc-top"><div><div class="oc-num">№ 00123456</div><div class="oc-date">10 мая 2026</div></div><div class="oc-badges"><span class="badge b-waiting">⏳ Ожидает оплаты</span></div></div><div class="oc-bottom"><div class="oc-meta">12 товаров</div><div class="oc-amount">24 500 KGS</div></div><div class="oc-action"><span class="oc-action-info">К оплате: 24 500 KGS</span><button class="btn-sm" onclick="event.stopPropagation();openPay(2)">Оплатить</button></div></div>
+      <div class="order-card action" onclick="openDetail(7)"><div class="oc-top"><div><div class="oc-num">№ 00123398</div><div class="oc-date">5 мая 2026</div></div><div class="oc-badges"><span class="badge b-delivered">✓ Доставлен</span><span class="badge b-paid-part">Частично оплачен</span></div></div><div class="oc-bottom"><div class="oc-meta">8 товаров</div><div class="oc-amount">18 200 KGS</div></div><div class="oc-action"><span class="oc-action-info">Доплатить: 9 100 KGS</span><button class="btn-sm amber" onclick="event.stopPropagation();openPay(7)">Доплатить</button></div></div>
+      <div class="order-card" onclick="openDetail(5)"><div class="oc-top"><div><div class="oc-num">№ 00123201</div><div class="oc-date">1 мая 2026</div></div><div class="oc-badges"><span class="badge b-shipped">🚛 Отправлен</span><span class="badge b-paid-part">Частично</span></div></div><div class="oc-bottom"><div class="oc-meta">20 товаров</div><div class="oc-amount">45 000 KGS</div></div></div>
+      <div class="order-card" onclick="openDetail(8)"><div class="oc-top"><div><div class="oc-num">№ 00123100</div><div class="oc-date">22 апреля 2026</div></div><div class="oc-badges"><span class="badge b-closed">✓ Закрыт</span></div></div><div class="oc-bottom"><div class="oc-meta">15 товаров</div><div class="oc-amount">32 000 KGS</div></div></div>
+      <div class="order-card" onclick="openDetail(9)"><div class="oc-top"><div><div class="oc-num">№ 00122980</div><div class="oc-date">18 апреля 2026</div></div><div class="oc-badges"><span class="badge b-cancelled">✗ Отменён</span></div></div><div class="oc-bottom"><div class="oc-meta">5 товаров</div><div class="oc-amount">8 400 KGS</div></div></div>
+      <div class="order-card" onclick="openDetail(10)"><div class="oc-top"><div><div class="oc-num">№ 00122750</div><div class="oc-date">10 апреля 2026</div></div><div class="oc-badges"><span class="badge b-refund">↩ Возврат</span></div></div><div class="oc-bottom"><div class="oc-meta">Возврат: 6 500 KGS</div><div class="oc-amount">13 000 KGS</div></div></div>
+    </div>
+    <!-- Bottom nav orders -->
+    <div class="bnav">
+      <div class="bnav-item" onclick="goHome()"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--t3)" stroke-width="2" stroke-linecap="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9,22 9,12 15,12 15,22"/></svg><span class="bnav-label">Главная</span></div>
+      <div class="bnav-item"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--t3)" stroke-width="2" stroke-linecap="round"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/></svg><span class="bnav-label">Каталог</span></div>
+      <div class="bnav-qr-wrap"><div class="bnav-qr"><svg width="20" height="20" viewBox="0 0 24 24" fill="#fff"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="5" y="5" width="3" height="3" fill="#E5097F"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="16" y="5" width="3" height="3" fill="#E5097F"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="5" y="16" width="3" height="3" fill="#E5097F"/><rect x="14" y="14" width="3" height="3" rx=".5"/><rect x="14" y="19" width="3" height="2" rx=".5"/><rect x="19" y="14" width="2" height="3" rx=".5"/><rect x="19" y="19" width="2" height="2" rx=".5"/><rect x="17" y="17" width="2" height="2" rx=".5"/></svg></div><span class="bnav-label" style="margin-top:-5px">QR</span></div>
+      <div class="bnav-item active"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--pink)" stroke-width="2" stroke-linecap="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14,2 14,8 20,8"/></svg><span class="bnav-label">Заказы</span></div>
+      <div class="bnav-item"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--t3)" stroke-width="2" stroke-linecap="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span class="bnav-label">Профиль</span></div>
+    </div>
+    </div>
+  </div>
+
+  <!-- ═══ SCREEN: ORDER DETAIL ═══ -->
+  <div class="screen" id="scr-detail">
+    <div class="sb"><span class="sb-time">9:41</span><div class="sb-icons"><span>▪▪▪</span><span>WiFi</span><span>🔋</span></div></div>
+    <div class="nav">
+      <div class="nav-row" style="margin-bottom:6px">
+        <button class="nav-back" onclick="backToList()"><svg width="10" height="16" viewBox="0 0 10 16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="8,1 2,8 8,15"/></svg>Мои заказы</button>
+      </div>
+      <div id="det-num" style="font-size:20px;font-weight:800;color:var(--t1);letter-spacing:-.4px"></div>
+      <div id="det-date" style="font-size:12px;color:var(--t3);margin-top:2px"></div>
+      <div id="det-badges" style="display:flex;gap:7px;flex-wrap:wrap;margin-top:8px"></div>
+    </div>
+    <div class="screen-body"><div id="det-body" style="padding-bottom:40px"></div></div>
+  </div>
+
+  <!-- Pay overlay -->
+  <div class="overlay" id="pay-overlay" onclick="if(event.target===this)closePay()">
+    <div class="sheet"><div class="handle"></div><div id="pay-body"></div></div>
+  </div>
+
+  <div class="overlay" id="filter-overlay" onclick="if(event.target===this)closeFilterSheet()">
+    <div class="sheet"><div class="handle"></div><div id="filter-sheet-body"></div></div>
+  </div>
+
+</div>
+<div class="phone-caption" style="font-size:11px;font-weight:600;color:#8E8E93;margin-top:8px;letter-spacing:.3px">390 × 844 · Forester ЛК · O!Business</div>
+</div>
+
+<script>
+const STATES = {
+  2:{num:'00123456',date:'10 мая 2026, 09:14',proc:'Ожидает оплаты',procBadge:'b-waiting',payBadge:'b-paid-no',payTxt:'Не оплачен'},
+  3:{num:'00123300',date:'8 мая 2026, 14:20',proc:'В обработке',procBadge:'b-process',payBadge:'b-paid-part',payTxt:'Частично оплачен'},
+  4:{num:'00123310',date:'8 мая 2026, 15:00',proc:'В обработке',procBadge:'b-process',payBadge:'b-paid-full',payTxt:'Полностью оплачен'},
+  5:{num:'00123201',date:'1 мая 2026, 10:00',proc:'Отправлен',procBadge:'b-shipped',payBadge:'b-paid-part',payTxt:'Частично оплачен'},
+  6:{num:'00123210',date:'1 мая 2026, 11:00',proc:'Отправлен',procBadge:'b-shipped',payBadge:'b-paid-full',payTxt:'Полностью оплачен'},
+  7:{num:'00123398',date:'5 мая 2026, 09:00',proc:'Доставлен',procBadge:'b-delivered',payBadge:'b-paid-part',payTxt:'Частично оплачен'},
+  8:{num:'00123100',date:'22 апр 2026, 10:30',proc:'Закрыт',procBadge:'b-closed',payBadge:null,payTxt:null},
+  9:{num:'00122980',date:'18 апр 2026, 16:00',proc:'Отменён',procBadge:'b-cancelled',payBadge:null,payTxt:null},
+  10:{num:'00122750',date:'10 апр 2026, 11:00',proc:'Отменён',procBadge:'b-cancelled',payBadge:'b-refund',payTxt:'Возврат оформляется'},
+  11:{num:'00122751',date:'10 апр 2026, 12:00',proc:'Отменён',procBadge:'b-cancelled',payBadge:'b-closed',payTxt:'Возврат зачислен'},
+};
+const STATE_DESC={
+  2:'<strong>#2 — Ожидает оплаты</strong><br>Жёлтый экшн-блок. Кнопка «Оплатить». Сборка не начнётся до оплаты.',
+  3:'<strong>#3 — В обработке, частично оплачен</strong><br>Информационный блок. Срок доплаты указан.',
+  4:'<strong>#4 — В обработке, полностью оплачен</strong><br>Зелёный блок. Всё оплачено.',
+  5:'<strong>#5 — Отправлен, частично оплачен</strong><br>Заказ в доставке, доплата после получения.',
+  6:'<strong>#6 — Отправлен, полностью оплачен</strong><br>Всё оплачено, ждём доставки.',
+  7:'<strong>#7 — Доставлен, ждёт доплату</strong><br>Оранжевый экшн-блок. Кнопка «Доплатить».',
+  8:'<strong>#8 — Закрыт ✓</strong><br>Доставлен и полностью оплачен.',
+  9:'<strong>#9 — Отменён, без оплаты ✓</strong><br>Деньги не списывались.',
+  10:'<strong>#10 — Возврат оформляется</strong><br>Ждём REFUND_COMPLETED.',
+  11:'<strong>#11 — Возврат зачислен ✓</strong><br>Возврат на счёт клиента.',
+};
+const PAYMENT_ACCOUNTS = [
+  { id:'ACC-001', name:'Расчётный счёт KGS', mask:'•••• 4821', balance:58000, currency:'с', isMain:true },
+  { id:'ACC-002', name:'Расчётный счёт KGS', mask:'•••• 7712', balance:6200, currency:'с', isMain:false },
+  { id:'ACC-003', name:'Дополнительный счёт KGS', mask:'•••• 9033', balance:35000, currency:'с', isMain:false },
+];
+const PAYMENT_STATE = {
+  2: {
+    orderNumber:'00123456',
+    orderDate:'10 мая 2026',
+    recipient:'Forester',
+    amount:24500,
+    currency:'KGS',
+    ccySymbol:'с',
+    actionText:'Оплатить',
+    successTitle:'Заказ оплачен',
+    successBody:'Заказ № 00123456 пошёл в сборку',
+    successSub:'24 500 KGS по заказу № 00123456. Заказ пошёл в сборку.',
+    homeUpdate:true,
+  },
+  7: {
+    orderNumber:'00123398',
+    orderDate:'5 мая 2026',
+    recipient:'Forester',
+    amount:9100,
+    currency:'KGS',
+    ccySymbol:'с',
+    actionText:'Доплатить',
+    successTitle:'Доплата получена',
+    successBody:'Заказ № 00123398 закрыт',
+    successSub:'9 100 KGS по заказу № 00123398. Доплата зачислена.',
+    homeUpdate:false,
+  },
+  'order-f1025': {
+    orderNumber:'F-1025',
+    orderDate:'13 мая 2026',
+    recipient:'Forester',
+    amount:12500,
+    currency:'KGS',
+    ccySymbol:'с',
+    actionText:'Оплатить',
+    successTitle:'Заказ оплачен',
+    successBody:'Заказ F-1025 пошёл в сборку',
+    successSub:'12 500 KGS по заказу № F-1025. Заказ пошёл в сборку.',
+    homeUpdate:false,
+  },
+  'order-f1024': {
+    orderNumber:'F-1024',
+    orderDate:'9 мая 2026',
+    recipient:'Forester',
+    amount:12500,
+    currency:'KGS',
+    ccySymbol:'с',
+    actionText:'Доплатить',
+    successTitle:'Доплата получена',
+    successBody:'Заказ F-1024 обновлён',
+    successSub:'12 500 KGS по заказу № F-1024. Доплата зачислена.',
+    homeUpdate:false,
+  },
+  'order-f1020': {
+    orderNumber:'F-1020',
+    orderDate:'28 марта 2026',
+    recipient:'Forester',
+    amount:8000,
+    currency:'KGS',
+    ccySymbol:'с',
+    actionText:'Оплатить',
+    successTitle:'Платёж отправлен',
+    successBody:'Повторная оплата по заказу F-1020 создана',
+    successSub:'8 000 KGS по заказу № F-1020. Платёж отправлен на обработку.',
+    homeUpdate:false,
+  },
+};
+const STATUS_FILTERS = [
+  { value:'all', label:'Все статусы' },
+  { value:'awaitingPayment', label:'Ожидает оплаты' },
+  { value:'processing', label:'В обработке' },
+  { value:'shipped', label:'Отправлен' },
+  { value:'delivered', label:'Доставлен' },
+  { value:'cancelled', label:'Отменён' },
+  { value:'unpaid', label:'Не оплачен' },
+  { value:'partialPaid', label:'Частично оплачен' },
+  { value:'paid', label:'Оплачен' },
+  { value:'failed', label:'Ошибка оплаты' },
+  { value:'paymentProcessing', label:'Платёж в обработке' },
+  { value:'overdue', label:'Просрочен' },
+];
+const PERIOD_FILTERS = [
+  { value:'all', label:'Все время' },
+  { value:'today', label:'Сегодня' },
+  { value:'7days', label:'За 7 дней' },
+  { value:'30days', label:'За 30 дней' },
+  { value:'thisMonth', label:'Этот месяц' },
+  { value:'lastMonth', label:'Прошлый месяц' },
+];
+const ORDERS = [
+  {
+    id:'F-1025',
+    stateId:2,
+    createdAt:'2026-05-13',
+    orderStatus:'AwaitingPayment',
+    invoiceStatus:'AwaitingPayment',
+    paymentStatus:'NotInitiated',
+    amountDue:12500,
+    totalAmount:28000,
+    paidAmount:15500,
+    items:8,
+    payFlowKey:'order-f1025',
+  },
+  {
+    id:'F-1024',
+    stateId:3,
+    createdAt:'2026-05-09',
+    orderStatus:'Processing',
+    invoiceStatus:'PartiallyPaid',
+    paymentStatus:'Succeeded',
+    amountDue:12500,
+    totalAmount:28000,
+    paidAmount:15500,
+    items:8,
+    payFlowKey:'order-f1024',
+  },
+  {
+    id:'F-1023',
+    stateId:5,
+    createdAt:'2026-05-01',
+    orderStatus:'Shipped',
+    invoiceStatus:'Paid',
+    paymentStatus:'Succeeded',
+    amountDue:0,
+    totalAmount:18000,
+    paidAmount:18000,
+    items:12,
+    payFlowKey:null,
+  },
+  {
+    id:'F-1022',
+    stateId:8,
+    createdAt:'2026-04-20',
+    orderStatus:'Delivered',
+    invoiceStatus:'Paid',
+    paymentStatus:'Succeeded',
+    amountDue:0,
+    totalAmount:23000,
+    paidAmount:23000,
+    items:10,
+    payFlowKey:null,
+  },
+  {
+    id:'F-1021',
+    stateId:9,
+    createdAt:'2026-04-10',
+    orderStatus:'Cancelled',
+    invoiceStatus:'Cancelled',
+    paymentStatus:'NotInitiated',
+    amountDue:0,
+    totalAmount:9600,
+    paidAmount:0,
+    items:5,
+    payFlowKey:null,
+  },
+  {
+    id:'F-1020',
+    stateId:2,
+    createdAt:'2026-03-28',
+    orderStatus:'AwaitingPayment',
+    invoiceStatus:'Overdue',
+    paymentStatus:'Failed',
+    amountDue:8000,
+    totalAmount:8000,
+    paidAmount:0,
+    items:4,
+    payFlowKey:'order-f1020',
+  },
+];
+let currentPayType=2;
+let currentPayStep='account';
+let selectedPayAccountId=PAYMENT_ACCOUNTS[0].id;
+let confirmedPayAccountId=PAYMENT_ACCOUNTS[0].id;
+let lastPaidMeta=null;
+let activeTab='active';
+let selectedStatusFilter='all';
+let selectedPeriodFilter='all';
+let currentFilterSheet=null;
+let draftFilterValue='all';
+
+function formatNum(v){return v.toLocaleString('ru-RU');}
+function formatCurrency(v,currency='KGS'){return `${formatNum(v)} ${currency}`;}
+function getPayConfig(type){return PAYMENT_STATE[type] || PAYMENT_STATE[2];}
+function getSelectedAccount(){return PAYMENT_ACCOUNTS.find(account=>account.id===selectedPayAccountId) || PAYMENT_ACCOUNTS[0];}
+function getConfirmedAccount(){return PAYMENT_ACCOUNTS.find(account=>account.id===confirmedPayAccountId) || PAYMENT_ACCOUNTS[0];}
+function formatOrderDate(iso){return new Date(`${iso}T00:00:00`).toLocaleDateString('ru-RU',{day:'numeric',month:'long',year:'numeric'});}
+function getFilterLabel(list, value){return (list.find(option=>option.value===value) || list[0]).label;}
+function isFinalOrderStatus(orderStatus){return ['Delivered','Cancelled'].includes(orderStatus);}
+function getBaseOrdersByTab(tab){
+  if(tab==='active'){
+    return ORDERS.filter(order =>
+      order.amountDue > 0 ||
+      ['AwaitingPayment','PartiallyPaid','Overdue'].includes(order.invoiceStatus) ||
+      order.paymentStatus === 'Processing' ||
+      !isFinalOrderStatus(order.orderStatus)
+    );
+  }
+  return ORDERS.slice();
+}
+function applyStatusFilter(orders, status){
+  if(status==='all') return orders;
+  return orders.filter(order => {
+    if(status==='awaitingPayment') return order.orderStatus==='AwaitingPayment' || order.invoiceStatus==='AwaitingPayment';
+    if(status==='processing') return order.orderStatus==='Processing' || order.paymentStatus==='Processing';
+    if(status==='shipped') return order.orderStatus==='Shipped';
+    if(status==='delivered') return order.orderStatus==='Delivered';
+    if(status==='cancelled') return order.orderStatus==='Cancelled' || order.invoiceStatus==='Cancelled';
+    if(status==='unpaid') return order.invoiceStatus==='AwaitingPayment' || order.paymentStatus==='NotInitiated';
+    if(status==='partialPaid') return order.invoiceStatus==='PartiallyPaid';
+    if(status==='paid') return order.invoiceStatus==='Paid' || order.paymentStatus==='Succeeded';
+    if(status==='failed') return order.paymentStatus==='Failed';
+    if(status==='paymentProcessing') return order.paymentStatus==='Processing';
+    if(status==='overdue') return order.invoiceStatus==='Overdue';
+    return true;
+  });
+}
+function applyPeriodFilter(orders, period){
+  if(period==='all') return orders;
+  const now = new Date('2026-05-13T23:59:59');
+  return orders.filter(order => {
+    const date = new Date(`${order.createdAt}T00:00:00`);
+    if(period==='today') return date.toDateString() === now.toDateString();
+    if(period==='7days') {
+      const from = new Date(now); from.setDate(now.getDate() - 7); from.setHours(0,0,0,0);
+      return date >= from && date <= now;
+    }
+    if(period==='30days') {
+      const from = new Date(now); from.setDate(now.getDate() - 30); from.setHours(0,0,0,0);
+      return date >= from && date <= now;
+    }
+    if(period==='thisMonth') return date.getMonth() === now.getMonth() && date.getFullYear() === now.getFullYear();
+    if(period==='lastMonth') {
+      const lastMonth = new Date(now); lastMonth.setMonth(now.getMonth() - 1);
+      return date.getMonth() === lastMonth.getMonth() && date.getFullYear() === lastMonth.getFullYear();
+    }
+    return true;
+  });
+}
+function getFilteredOrders(tab){
+  return applyPeriodFilter(applyStatusFilter(getBaseOrdersByTab(tab), selectedStatusFilter), selectedPeriodFilter)
+    .sort((a,b) => new Date(`${b.createdAt}T00:00:00`) - new Date(`${a.createdAt}T00:00:00`));
+}
+function getOrderStatusBadge(order){
+  if(order.orderStatus==='AwaitingPayment') return { className:'b-waiting', label:'⏳ Ожидает оплаты' };
+  if(order.orderStatus==='Processing') return { className:'b-process', label:'В обработке' };
+  if(order.orderStatus==='Shipped') return { className:'b-shipped', label:'🚛 Отправлен' };
+  if(order.orderStatus==='Delivered') return { className:'b-delivered', label:'✓ Доставлен' };
+  if(order.orderStatus==='Cancelled') return { className:'b-cancelled', label:'✗ Отменён' };
+  return { className:'b-closed', label:order.orderStatus };
+}
+function getPaymentBadge(order){
+  if(order.paymentStatus==='Failed') return { className:'b-cancelled', label:'Ошибка оплаты' };
+  if(order.paymentStatus==='Processing') return { className:'b-process', label:'Платёж в обработке' };
+  if(order.invoiceStatus==='Overdue') return { className:'b-refund', label:'Просрочен' };
+  if(order.invoiceStatus==='AwaitingPayment' || order.paymentStatus==='NotInitiated') return { className:'b-paid-no', label:'Не оплачен' };
+  if(order.invoiceStatus==='PartiallyPaid') return { className:'b-paid-part', label:'Частично оплачен' };
+  if(order.invoiceStatus==='Paid' || order.paymentStatus==='Succeeded') return { className:'b-paid-full', label:'Оплачен' };
+  return null;
+}
+function getOrderAction(order){
+  if(order.amountDue <= 0 || !order.payFlowKey) return null;
+  const isTopUp = order.invoiceStatus === 'PartiallyPaid' || order.orderStatus === 'Delivered' || order.orderStatus === 'Processing';
+  return {
+    info:`${isTopUp ? 'Доплатить' : 'К оплате'}: ${formatCurrency(order.amountDue)}`,
+    buttonText:isTopUp ? 'Доплатить' : 'Оплатить',
+    buttonClass:isTopUp ? 'btn-sm amber' : 'btn-sm',
+  };
+}
+function renderOrderCard(order){
+  const orderBadge = getOrderStatusBadge(order);
+  const paymentBadge = getPaymentBadge(order);
+  const action = getOrderAction(order);
+  return `<div class="order-card ${action ? 'action' : ''}" onclick="openDetail(${order.stateId})"><div class="oc-top"><div><div class="oc-num">${order.id}</div><div class="oc-date">${formatOrderDate(order.createdAt)}</div></div><div class="oc-badges"><span class="badge ${orderBadge.className}">${orderBadge.label}</span>${paymentBadge ? `<span class="badge ${paymentBadge.className}">${paymentBadge.label}</span>` : ''}</div></div><div class="oc-bottom"><div class="oc-meta">${order.items} товаров</div><div class="oc-amount">${formatCurrency(order.totalAmount)}</div></div>${action ? `<div class="oc-action"><span class="oc-action-info">${action.info}</span><button class="${action.buttonClass}" onclick="event.stopPropagation();openPay('${order.payFlowKey}')">${action.buttonText}</button></div>` : ''}</div>`;
+}
+function renderEmptyState(){
+  return `<div class="empty-state"><div class="empty-icon">🗂️</div><div style="font-size:18px;font-weight:800;color:var(--t1)">Заказов не найдено</div><div style="font-size:13px;color:var(--t2);line-height:1.5">Попробуйте изменить статус или период</div><button class="btn btn-primary" style="max-width:240px" onclick="resetAllFilters()">Сбросить фильтры</button></div>`;
+}
+function renderOrdersForTab(tab){
+  const orders = getFilteredOrders(tab);
+  const container = document.getElementById(tab === 'active' ? 'tab-content-active' : 'tab-content-all');
+  if(!orders.length){
+    container.innerHTML = renderEmptyState();
+    return;
+  }
+  if(tab === 'active'){
+    const attentionOrders = orders.filter(order => order.amountDue > 0 || ['AwaitingPayment','Overdue'].includes(order.invoiceStatus) || order.paymentStatus === 'Failed');
+    const progressOrders = orders.filter(order => !attentionOrders.includes(order));
+    let html = '';
+    if(attentionOrders.length) html += `<div class="list-group-label">Требуют действия</div>${attentionOrders.map(renderOrderCard).join('')}`;
+    if(progressOrders.length) html += `<div class="list-group-label">В процессе</div>${progressOrders.map(renderOrderCard).join('')}`;
+    container.innerHTML = html;
+    return;
+  }
+  container.innerHTML = orders.map(renderOrderCard).join('');
+}
+function renderFilterChips(){
+  const statusText = selectedStatusFilter === 'all' ? 'Все статусы' : `Статус: ${getFilterLabel(STATUS_FILTERS, selectedStatusFilter)}`;
+  const periodText = selectedPeriodFilter === 'all' ? 'Все время' : `Период: ${getFilterLabel(PERIOD_FILTERS, selectedPeriodFilter)}`;
+  document.getElementById('status-filter-chip-text').textContent = statusText;
+  document.getElementById('period-filter-chip-text').textContent = periodText;
+  document.getElementById('status-filter-chip').classList.toggle('active', selectedStatusFilter !== 'all');
+  document.getElementById('period-filter-chip').classList.toggle('active', selectedPeriodFilter !== 'all');
+  document.getElementById('filters-reset-btn').classList.toggle('show', selectedStatusFilter !== 'all' || selectedPeriodFilter !== 'all');
+}
+function renderTabCounts(){
+  document.getElementById('tab-active-count').textContent = getBaseOrdersByTab('active').length;
+}
+function renderOrderLists(){
+  renderTabCounts();
+  renderFilterChips();
+  renderOrdersForTab('active');
+  renderOrdersForTab('all');
+}
+function openFilterSheet(type){
+  currentFilterSheet = type;
+  draftFilterValue = type === 'status' ? selectedStatusFilter : selectedPeriodFilter;
+  renderFilterSheet();
+  document.getElementById('filter-overlay').classList.add('open');
+}
+function renderFilterSheet(){
+  const options = currentFilterSheet === 'status' ? STATUS_FILTERS : PERIOD_FILTERS;
+  const title = currentFilterSheet === 'status' ? 'Статус' : 'Период';
+  document.getElementById('filter-sheet-body').innerHTML = `<div style="font-size:21px;font-weight:800;color:var(--t1);letter-spacing:-.4px;margin-bottom:4px">${title}</div><div style="font-size:13px;color:var(--t3);margin-bottom:18px">Выберите значение фильтра</div><div style="display:flex;flex-direction:column;gap:8px;margin-bottom:20px">${options.map(option => `<button class="sheet-option ${draftFilterValue === option.value ? 'active' : ''}" onclick="selectDraftFilter('${option.value}')"><span>${option.label}</span><span class="sheet-option-check">${draftFilterValue === option.value ? '✓' : ''}</span></button>`).join('')}</div><button class="btn btn-primary" onclick="applyFilterSheet()">Применить</button><button class="btn-outline" style="margin-top:8px" onclick="resetCurrentFilter()">Сбросить</button>`;
+}
+function selectDraftFilter(value){ draftFilterValue = value; renderFilterSheet(); }
+function applyFilterSheet(){
+  if(currentFilterSheet === 'status') selectedStatusFilter = draftFilterValue;
+  if(currentFilterSheet === 'period') selectedPeriodFilter = draftFilterValue;
+  closeFilterSheet();
+  renderOrderLists();
+}
+function resetCurrentFilter(){
+  draftFilterValue = 'all';
+  renderFilterSheet();
+}
+function closeFilterSheet(){
+  document.getElementById('filter-overlay').classList.remove('open');
+  currentFilterSheet = null;
+}
+function resetAllFilters(){
+  selectedStatusFilter = 'all';
+  selectedPeriodFilter = 'all';
+  renderOrderLists();
+}
+
+function goHome(){activate('scr-home');deactivate('scr-list');deactivate('scr-detail');setNavBtn('home');}
+function goOrders(){activate('scr-list');behind('scr-home');deactivate('scr-detail');setNavBtn('orders');}
+function openDetail(state){renderDetail(state);activate('scr-detail');behind('scr-list');document.getElementById('scr-home').classList.remove('active','behind');highlightState(state);}
+function backToList(){deactivate('scr-detail');activate('scr-list');document.getElementById('scr-list').classList.remove('behind');}
+function activate(id){const el=document.getElementById(id);el.classList.remove('behind');requestAnimationFrame(()=>el.classList.add('active'));}
+function deactivate(id){const el=document.getElementById(id);el.classList.remove('active','behind');}
+function behind(id){const el=document.getElementById(id);el.classList.remove('active');el.classList.add('behind');}
+function setNavBtn(w){document.getElementById('nav-home').classList.toggle('active',w==='home');document.getElementById('nav-orders').classList.toggle('active',w==='orders');}
+function switchTab(tab){activeTab=tab;document.getElementById('tab-active').classList.toggle('active',tab==='active');document.getElementById('tab-all').classList.toggle('active',tab==='all');document.getElementById('tab-content-active').style.display=tab==='active'?'block':'none';document.getElementById('tab-content-all').style.display=tab==='all'?'block':'none';}
+function pickState(n){goOrders();setTimeout(()=>openDetail(n),50);}
+function highlightState(n){document.querySelectorAll('.state-btn').forEach(b=>b.classList.remove('active'));const b=document.getElementById('sb-'+n);if(b)b.classList.add('active');document.getElementById('state-info').innerHTML=STATE_DESC[n]||'';}
+
+function renderDetail(state){
+  const c=STATES[state]||STATES[2];
+  document.getElementById('det-num').textContent='Заказ № '+c.num;
+  document.getElementById('det-date').textContent=c.date;
+  let badges=`<span class="badge badge-lg ${c.procBadge}">${c.proc}</span>`;
+  if(c.payBadge)badges+=`<span class="badge badge-lg ${c.payBadge}">${c.payTxt}</span>`;
+  document.getElementById('det-badges').innerHTML=badges;
+  document.getElementById('det-body').innerHTML=payBlock(state)+timeline(state)+items()+delivery(state)+agentBlock(state);
+}
+
+function payBlock(s){
+  if(s===2)return`<div class="pay-block yellow"><div class="pay-inner"><div class="pay-warn">⚠️ Заказ не пойдёт в сборку, пока не оплачен</div><div class="pay-row"><span class="pay-label">К оплате</span><span class="pay-val big">24 500 KGS</span></div><div class="pay-row"><span class="pay-label">Тип оплаты</span><span class="pay-val">Предоплата 50/50</span></div><button class="btn btn-primary amber" style="margin-top:12px" onclick="openPay(2)">Оплатить через O!Бизнес</button><button class="btn-outline" style="margin-top:8px" onclick="openPay('full2')">Оплатить полностью (24 500 KGS)</button></div></div>`;
+  if(s===3||s===5)return`<div class="pay-block white"><div class="pay-inner"><div class="pay-row"><span class="pay-label">Полная сумма</span><span class="pay-val">24 500 KGS</span></div><div class="pay-row"><span class="pay-label">Оплачено</span><span class="pay-val green">12 250 KGS</span></div><div class="pay-row"><span class="pay-label">К доплате</span><span class="pay-val orange">12 250 KGS</span></div><div class="pay-row"><span class="pay-label">Срок доплаты</span><span class="pay-val">25 мая 2026</span></div></div></div>`;
+  if(s===4||s===6)return`<div class="pay-block green"><div class="pay-inner"><div class="pay-row"><span class="pay-label">Оплачено</span><span class="pay-val green big">24 500 KGS</span></div><div style="font-size:13px;color:#2E7D32;margin-top:4px">✓ Полная оплата получена</div></div></div>`;
+  if(s===7)return`<div class="pay-block yellow"><div class="pay-inner"><div class="pay-warn">📦 Заказ доставлен, осталась доплата</div><div class="pay-row"><span class="pay-label">Оплачено</span><span class="pay-val">9 100 KGS</span></div><div class="pay-row"><span class="pay-label">К доплате</span><span class="pay-val orange big">9 100 KGS</span></div><div class="pay-row"><span class="pay-label">Срок доплаты</span><span class="pay-val red">До 15 мая ⚠️</span></div><button class="btn btn-primary amber" style="margin-top:12px" onclick="openPay(7)">Доплатить 9 100 KGS</button></div></div>`;
+  if(s===8)return`<div class="pay-block green"><div class="pay-inner" style="text-align:center;padding:20px 16px"><div style="font-size:40px;margin-bottom:10px">✅</div><div style="font-size:19px;font-weight:800;color:#2E7D32">Заказ закрыт</div><div style="font-size:14px;color:#2E7D32;margin-top:4px">24 500 KGS · полностью оплачен</div></div></div>`;
+  if(s===9)return`<div class="pay-block gray"><div class="pay-inner" style="font-size:14px;color:var(--t2);line-height:1.6">Заказ отменён. Деньги не списывались — возврат не требуется.</div></div>`;
+  if(s===10)return`<div class="pay-block yellow"><div class="pay-inner"><div class="pay-warn">↩ Отменён · оформляется возврат</div><div class="pay-row"><span class="pay-label">Было оплачено</span><span class="pay-val">6 500 KGS</span></div><div class="pay-row"><span class="pay-label">К возврату</span><span class="pay-val orange big">6 500 KGS</span></div><div class="pay-row"><span class="pay-label">Ожидаемый срок</span><span class="pay-val">3–5 рабочих дней</span></div></div></div>`;
+  if(s===11)return`<div class="pay-block green"><div class="pay-inner" style="text-align:center;padding:20px 16px"><div style="font-size:40px;margin-bottom:10px">✅</div><div style="font-size:19px;font-weight:800;color:#2E7D32">Возврат зачислен</div><div style="font-size:14px;color:#2E7D32;margin-top:4px">6 500 KGS · на ваш счёт</div></div></div>`;
+  return'';
+}
+
+function timeline(state){
+  const norm=[{l:'Принят',d:'10 мая, 09:14'},{l:'Ожидает оплаты',d:'10 мая, 09:14'},{l:'В обработке',d:'10 мая, 11:32'},{l:'Отправлен',d:'11 мая, 08:00'},{l:'Доставлен',d:'12 мая, 14:00'}];
+  const canc=[{l:'Принят',d:'10 апр, 11:00'},{l:'Ожидает оплаты',d:'10 апр, 11:00'},{l:'Отменён',d:'12 апр, 09:00'}];
+  const isCan=[9,10,11].includes(state);
+  const steps=isCan?canc:norm;
+  const smap={2:1,3:2,4:2,5:3,6:3,7:4,8:4};
+  const cur=isCan?2:(smap[state]??1);
+  let h=`<div class="det-section"><div class="det-section-label">Статус заказа</div><div class="tl">`;
+  steps.forEach((step,i)=>{
+    const done=i<cur,current=i===cur,future=i>cur,last=i===steps.length-1;
+    const dc=done?'done':current?'current':'future';
+    const ic=done?'✓':current?'●':'○';
+    h+=`<div class="tl-item"><div class="tl-left"><div class="tl-dot ${dc}">${ic}</div>${!last?`<div class="tl-line ${done?'done':'future'}"></div>`:''}</div><div class="tl-content"><div class="tl-name${future?' future':''}">${step.l}</div>${!future?`<div class="tl-date">${step.d}</div>`:''}</div></div>`;
+  });
+  return h+'</div></div>';
+}
+
+function items(){
+  const list=[{name:'Coca-Cola 1.5L',sku:'CC-1.5-BTL',qty:20,price:120},{name:"Lay's Классик 150г",sku:'LYS-CLS-150',qty:15,price:85},{name:'Доширак Курица 90г',sku:'DSH-CHK-90',qty:30,price:55}];
+  const total=list.reduce((s,i)=>s+i.qty*i.price,0);
+  let h=`<div class="det-section"><div class="det-section-label">Состав заказа</div>`;
+  list.forEach(it=>{h+=`<div class="item-row"><div><div class="item-name">${it.name}</div><div class="item-sub">Арт: ${it.sku}</div></div><div style="text-align:right"><div class="item-price">${(it.qty*it.price).toLocaleString('ru')} KGS</div><div class="item-qty">${it.qty} × ${it.price}</div></div></div>`;});
+  return h+`<div class="total-row"><span class="total-label">Итого</span><span class="total-value">${total.toLocaleString('ru')} KGS</span></div></div>`;
+}
+
+function delivery(state){
+  if(state===9)return'';
+  return`<div class="det-section"><div class="det-section-label">Доставка</div><div class="item-row"><div><div class="item-name">Ожидаемая дата</div><div class="item-sub">12 мая 2026, 14:00 – 18:00</div></div></div><div class="item-row"><div><div class="item-name">Адрес</div><div class="item-sub">Чуй 154, маг. «Береке», Бишкек</div></div></div></div>`;
+}
+
+function agentBlock(state){
+  const hint=[9,10,11].includes(state)?'':`<div class="agent-hint">Для отмены или изменения заказа свяжитесь с агентом</div>`;
+  return`<div class="det-section"><div class="det-section-label">Агент</div><div class="agent-row"><div class="agent-av">АБ</div><div><div class="agent-name">Айгуль Бекова</div><div class="agent-role">Менеджер Forester</div></div></div><div style="padding:0 16px 16px"><button class="btn btn-primary green" onclick="alert('Звонок агенту…')">📞 Позвонить агенту</button></div>${hint}</div>`;
+}
+
+function renderPayAccountStep(){
+  const cfg=getPayConfig(currentPayType);
+  const selectedAccount=getSelectedAccount();
+  const canContinue=selectedAccount.balance >= cfg.amount;
+  const accountsHtml=PAYMENT_ACCOUNTS.map(account=>{
+    const selected=account.id===selectedPayAccountId;
+    const hasEnough=account.balance >= cfg.amount;
+    return `<div style="margin-bottom:10px"><button onclick="selectPayAccount('${account.id}')" style="width:100%;background:#fff;border:1.5px solid ${selected?'var(--pink)':'rgba(0,0,0,.08)'};border-radius:16px;padding:13px 14px;cursor:pointer;text-align:left"><div style="display:flex;align-items:flex-start;gap:12px"><div style="width:20px;height:20px;border-radius:10px;border:2px solid ${selected?'var(--pink)':'#C7C7CC'};background:${selected?'var(--pink)':'#fff'};display:flex;align-items:center;justify-content:center;margin-top:2px;flex-shrink:0">${selected?'<div style="width:8px;height:8px;border-radius:4px;background:#fff"></div>':''}</div><div style="flex:1;min-width:0"><div style="font-size:14px;font-weight:700;color:var(--t1);margin-bottom:2px">${account.name}</div><div style="font-size:12px;color:var(--t3);margin-bottom:8px">${account.mask}</div><div style="font-size:12px;color:var(--t2)">Баланс: <strong style="color:var(--t1)">${formatNum(account.balance)} ${account.currency}</strong></div></div></div></button>${selected && !hasEnough ? '<div style="font-size:12px;font-weight:600;color:#E5097F;margin-top:6px;padding-left:8px">Недостаточно средств для оплаты счёта</div>' : ''}</div>`;
+  }).join('');
+  document.getElementById('pay-body').innerHTML=`<div style="font-size:21px;font-weight:800;color:var(--t1);letter-spacing:-.4px;margin-bottom:3px">Счёт списания</div><div style="font-size:13px;color:var(--t3);margin-bottom:16px">Выберите счёт для оплаты счёта Forester</div><div style="background:var(--amber-dim);border:1px solid rgba(255,107,0,.22);border-radius:14px;padding:14px;margin-bottom:14px"><div style="font-size:12px;color:var(--amber);font-weight:600;margin-bottom:4px">К оплате</div><div style="font-size:34px;font-weight:800;color:var(--t1);letter-spacing:-1.4px;line-height:1">${formatCurrency(cfg.amount, cfg.currency)}</div></div><div style="display:flex;flex-direction:column;gap:0;margin-bottom:16px">${accountsHtml}</div><div style="background:#F9F9FB;border-radius:12px;padding:10px 14px;margin-bottom:20px;font-size:12px;color:var(--t3);line-height:1.45">O!Business проверяет доступный баланс до создания платежа.</div><button class="btn btn-primary amber" style="background:${canContinue?'var(--amber)':'#E5E5EA'};color:${canContinue?'#fff':'#8E8E93'};cursor:${canContinue?'pointer':'not-allowed'}" ${canContinue?'':'disabled'} onclick="continuePayFlow()">Продолжить</button><button class="btn-outline" style="margin-top:8px" onclick="closePay()">Отмена</button>`;
+}
+function renderPayConfirmStep(){
+  const cfg=getPayConfig(currentPayType);
+  const account=getConfirmedAccount();
+  document.getElementById('pay-body').innerHTML=`<div style="font-size:21px;font-weight:800;color:var(--t1);letter-spacing:-.4px;margin-bottom:3px">Подтверждение оплаты</div><div style="font-size:13px;color:var(--t3);margin-bottom:16px">Счёт Forester · Заказ № ${cfg.orderNumber}</div><div style="background:var(--amber-dim);border:1px solid rgba(255,107,0,.22);border-radius:14px;padding:14px;margin-bottom:14px"><div style="font-size:12px;color:var(--amber);font-weight:600;margin-bottom:4px">К оплате</div><div style="font-size:34px;font-weight:800;color:var(--t1);letter-spacing:-1.4px;line-height:1">${formatCurrency(cfg.amount, cfg.currency)}</div></div><div style="display:flex;flex-direction:column;gap:8px;background:#F9F9FB;border-radius:12px;padding:12px 14px;margin-bottom:20px"><div class="pay-row"><span class="pay-label">Счёт списания</span><span class="pay-val" style="text-align:right">${account.name} · ${account.mask}</span></div><div class="pay-row"><span class="pay-label">Получатель</span><span class="pay-val">${cfg.recipient}</span></div><div class="pay-row"><span class="pay-label">Номер заказа</span><span class="pay-val">${cfg.orderNumber}</span></div><div class="pay-row"><span class="pay-label">Сумма списания</span><span class="pay-val">${formatCurrency(cfg.amount, cfg.currency)}</span></div><div class="pay-row"><span class="pay-label">Комиссия</span><span class="pay-val">0 ${cfg.ccySymbol}</span></div><div class="pay-row"><span class="pay-label">Итого к списанию</span><span class="pay-val" style="font-weight:700">${formatCurrency(cfg.amount, cfg.currency)}</span></div><div class="pay-row"><span class="pay-label">Назначение</span><span class="pay-val" style="text-align:right">Оплата заказа Forester № ${cfg.orderNumber}</span></div></div><button class="btn btn-primary amber" onclick="confirmPay()">Подтвердить оплату</button><button class="btn-outline" style="margin-top:8px" onclick="backToAccountSelect()">Назад к выбору счёта</button>`;
+}
+function openPay(type){
+  currentPayType=type=== 'full2' ? 2 : type;
+  currentPayStep='account';
+  selectedPayAccountId=PAYMENT_ACCOUNTS[0].id;
+  confirmedPayAccountId=PAYMENT_ACCOUNTS[0].id;
+  renderPayAccountStep();
+  document.getElementById('pay-overlay').classList.add('open');
+}
+function selectPayAccount(id){
+  selectedPayAccountId=id;
+  if(currentPayStep==='account') renderPayAccountStep();
+}
+function continuePayFlow(){
+  currentPayStep='confirm';
+  confirmedPayAccountId=selectedPayAccountId;
+  renderPayConfirmStep();
+}
+function backToAccountSelect(){
+  currentPayStep='account';
+  renderPayAccountStep();
+}
+function closePay(){document.getElementById('pay-overlay').classList.remove('open');}
+function confirmPay(){
+  const cfg=getPayConfig(currentPayType);
+  const account=getConfirmedAccount();
+  closePay();
+  lastPaidMeta={
+    title:cfg.successTitle,
+    body:cfg.successBody,
+    orderNumber:cfg.orderNumber,
+    amount:formatCurrency(cfg.amount, cfg.currency),
+    account:`${account.name} · ${account.mask}`,
+    homeUpdate:cfg.homeUpdate,
+  };
+  document.getElementById('success-sub').textContent=cfg.successSub;
+  const details=document.getElementById('success-details');
+  details.style.display='flex';
+  details.innerHTML=`<div style="display:flex;justify-content:space-between;font-size:13px"><span style="color:var(--t3)">Списано</span><strong style="color:var(--t1)">${lastPaidMeta.amount}</strong></div><div style="display:flex;justify-content:space-between;font-size:13px;gap:10px"><span style="color:var(--t3)">Счёт списания</span><strong style="color:var(--t1);text-align:right">${lastPaidMeta.account}</strong></div><div style="display:flex;justify-content:space-between;font-size:13px"><span style="color:var(--t3)">Заказ</span><strong style="color:var(--t1)">${lastPaidMeta.orderNumber}</strong></div><div style="display:flex;justify-content:space-between;font-size:13px"><span style="color:var(--t3)">Статус счёта</span><strong style="color:var(--t1)">Оплачен</strong></div><div style="display:flex;justify-content:space-between;font-size:13px"><span style="color:var(--t3)">Статус заказа</span><strong style="color:var(--t1)">${cfg.homeUpdate?'В обработке':'Закрыт'}</strong></div>`;
+  if(cfg.homeUpdate) applyHomePaymentSuccess();
+  document.getElementById('success').classList.add('show');
+}
+function applyHomePaymentSuccess(){
+  const status=document.getElementById('home-active-status');
+  status.textContent='В обработке';
+  status.className='badge b-process';
+  document.getElementById('home-attention-desc').textContent='Все счета оплачены';
+  document.getElementById('home-attention-sub').textContent='Заказ пошёл в сборку';
+  document.getElementById('home-attention-amount').textContent='0';
+  document.getElementById('home-attention-footer').textContent='Доплат больше нет';
+  const attentionBtn=document.getElementById('home-attention-pay-btn');
+  attentionBtn.textContent='Оплачено';
+  attentionBtn.disabled=true;
+  attentionBtn.classList.remove('amber');
+  attentionBtn.style.background='#F4FFF7';
+  attentionBtn.style.color='var(--green)';
+  attentionBtn.style.cursor='default';
+  attentionBtn.onclick=null;
+  document.getElementById('home-metric-awaiting').textContent='0';
+  document.getElementById('home-metric-due').textContent='0 с';
+  document.getElementById('home-active-paid').textContent='28 000 с';
+  document.getElementById('home-active-remaining').textContent='0 с';
+  document.getElementById('home-active-progress-paid').textContent='Оплачено 100%';
+  document.getElementById('home-active-progress-rest').textContent='Остаток 0%';
+  document.getElementById('home-active-progress-fill').style.width='100%';
+  const activeBtn=document.getElementById('home-active-pay-btn');
+  activeBtn.style.display='none';
+}
+function hideSuccess(goToHome=true){
+  document.getElementById('success').classList.remove('show');
+  if(goToHome) goHome();
+  if(lastPaidMeta){
+    const meta=lastPaidMeta;
+    setTimeout(()=>triggerPush(meta.title,meta.body),400);
+  }
+}
+function triggerPush(title,body){
+  const el=document.getElementById('push');
+  document.getElementById('push-title').textContent=title;
+  document.getElementById('push-body').textContent=body;
+  el.classList.add('show');
+  setTimeout(()=>el.classList.remove('show'),4500);
+}
+const homeScreen = document.getElementById('scr-home');
+if(homeScreen) homeScreen.classList.remove('no-anim');
+renderOrderLists();
+</script>
+</body>
+</html>
